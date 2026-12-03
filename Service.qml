@@ -43,7 +43,8 @@ Item {
     root.seq = 0
     root.state = {}
     var dock = root.dockEdge ? "{ edge = \"" + root.dockEdge + "\", size = " + root.dockSize + " }" : "nil"
-    loader.command = ["hyprctl", "eval", "window_zones_gen = " + root.gen + " window_zones_dock = " + dock
+    // hyprctl's receive timeout starts only once connected; timeout bounds a stuck connect too.
+    loader.command = ["timeout", "5", "hyprctl", "eval", "window_zones_gen = " + root.gen + " window_zones_dock = " + dock
       + " window_zones_settings = " + root.settingsLua + " dofile(\"" + luaPath + "\")"]
     loader.running = true
   }
@@ -137,8 +138,9 @@ Item {
     }
   }
 
-  // Stops only the Lua this instance loaded, never a newer one.
-  Component.onDestruction: if (gen) Quickshell.execDetached(["hyprctl", "eval", "if window_zones and window_zones.gen == " + gen + " then window_zones.stop() end"])
+  // Stops only the Lua this instance loaded, never a newer one. Detached so it
+  // still runs after this instance is gone, but never for more than 2 s.
+  Component.onDestruction: if (gen) Quickshell.execDetached(["timeout", "2", "hyprctl", "eval", "if window_zones and window_zones.gen == " + gen + " then window_zones.stop() end"])
 
   IpcHandler {
     target: "window-zones"
