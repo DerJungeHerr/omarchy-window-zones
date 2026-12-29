@@ -187,6 +187,52 @@ assert(not last_dispatch("0xb", "resize") and not last_dispatch("0xc", "resize")
 hl.get_windows = windows
 os.remove(state_file)
 
+-- A side that borders another monitor snaps to no half by default, as on
+-- Windows; `sharedEdges` keeps the half, over `sharedEdgeWidth` px of the side.
+local monA = { name = "A", x = 0, y = 0, width = 1920, height = 1080, scale = 1, transform = 0,
+               reserved = { top = 26 }, active_workspace = { id = 1 } }
+local monB = { name = "B", x = 1920, y = 0, width = 1920, height = 1080, scale = 1, transform = 0,
+               reserved = { top = 26 }, active_workspace = { id = 2 } }
+hl.get_monitor_at = function(x) return (x < 1920) and monA or monB end
+win.workspace = { id = 1, special = false }
+hl.get_windows = function() return { win } end
+
+-- Drag the active window to cursor x = cx on the left monitor and drop it there.
+-- Returns how many resizes that placed, so 0 means no half snapped.
+local function drop_at(cx)
+  os.remove(state_file)
+  window_zones.snapped = {}
+  dispatched = {}
+  cursor.x, cursor.y = 900, 500
+  win.at, win.size = { x = 800, y = 400 }, { x = 800, y = 600 }
+  tick("idle")
+  win.at.x, cursor.x = win.at.x + 30, cursor.x + 30
+  tick("idle")
+  local d = cx - cursor.x
+  win.at.x, cursor.x = win.at.x + d, cx
+  tick("drag")
+  cursor.y = cursor.y + 30          -- the cursor moves on without the window: dropped
+  tick("drag")
+  return count("window", "resize")
+end
+
+window_zones_settings = nil
+reload()
+assert(drop_at(1918) == 0, "no half at a shared edge by default")
+window_zones_settings = { sharedEdges = true, sharedEdgeWidth = 24 }
+reload()
+assert(drop_at(1918) > 0, "sharedEdges snaps at the shared edge")
+assert(drop_at(1900) > 0, "within the shared edge width")
+assert(drop_at(1870) == 0, "beyond the shared edge width")
+window_zones_settings = { sharedEdges = true, sharedEdgeWidth = 48 }
+reload()
+assert(drop_at(1880) > 0, "a wider shared edge width reaches further")
+
+window_zones_settings = nil
+hl.get_monitor_at = function() return monitor end
+hl.get_windows = windows
+os.remove(state_file)
+
 -- An error inside a tick stops the plugin once, instead of on every tick.
 hl.get_cursor_pos = function() error("boom") end
 for _ = 1, 10 do tick("idle") tick("drag") end

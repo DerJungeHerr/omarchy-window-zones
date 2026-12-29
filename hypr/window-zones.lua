@@ -185,6 +185,14 @@ function M.edge_hit(mx, my, mw, mh, x, y)
   if right then return { layout = 1, cell = 2 } end
 end
 
+-- A half at the left or right side of a monitor, or nil: within `reach` px of
+-- that side. The caller works the reach out per side, so a side that borders
+-- another monitor can be given a reach of its own (0 to snap not at all there).
+function M.side_half(mx, mw, x, reach, side)
+  if side == "left" and x < mx + reach then return { layout = 1, cell = 1 } end
+  if side == "right" and x >= mx + mw - reach then return { layout = 1, cell = 2 } end
+end
+
 -- The bar's strip above the usable area, or a thin strip when nothing is reserved on top.
 function M.in_hotspot(a, mon_x, mon_y, mon_w, x, y)
   return y < math.max(a.y, mon_y + EDGE) and math.abs(x - (mon_x + mon_w / 2)) <= mon_w * HOT_HALF
@@ -231,7 +239,6 @@ if previous and previous.stop then previous.stop() end
 window_zones = M
 
 local gen = math.floor(tonumber(window_zones_gen) or 0)
-local dock = window_zones_dock
 M.gen = gen
 
 -- Settings from the bar widget; anything missing keeps its default.
@@ -252,7 +259,16 @@ FAN_X = within("fanOffset", FAN_X, 0, 60)
 PEEK_MS = within("peekDelay", PEEK_MS, 0, 2000)
 PEEK_OPACITY = within("peekOpacity", PEEK_OPACITY * 100, 10, 100) / 100
 local NEW_SIZE = within("newWindowSize", 100, 50, 150)
+-- A side that borders another monitor is where the cursor crosses over, so a
+-- half snaps to none of it by default, as on Windows. `sharedEdges` keeps the
+-- half, over `sharedEdgeWidth` px of that side, so it is easy to catch.
+local SHARED_EDGES = setting("sharedEdges", false)
+local SHARED_EDGE_WIDTH = within("sharedEdgeWidth", 24, EDGE, 200)
 M.LAYOUTS = M.layouts(setting("layouts", {}))
+-- The dock reserves no space of its own, so Window Zones keeps windows clear of
+-- it. A dock that hides on workspaces with windows takes none, so this setting
+-- lets that be turned off.
+local dock = setting("reserveDock", true) and window_zones_dock or nil
 
 local function xy(t) return t.x or t[1], t.y or t[2] end
 
@@ -635,15 +651,23 @@ local function target_at(d, x, y)
   d.ws = m.active_workspace.id
   -- Edges and corners first: on a narrow screen the panel reaches the corners.
   local edge = EDGES and M.edge_hit(mx, my, mw, mh, x, y)
-  -- Where another monitor carries on past a side, the cursor is crossing over:
-  -- no half there, as on Windows.
-  if edge and edge.layout == 1 then
-    local bx = edge.cell == 1 and mx - 1 or mx + mw
-    local beyond = hl.get_monitor_at(bx, y)
-    if beyond and beyond.name ~= m.name then
-      local ox, oy, ow, oh = monitor_box(beyond)
-      if bx >= ox and bx < ox + ow and y >= oy and y < oy + oh then edge = nil end
+  -- Corners stand; halves are worked out per side, so a side that borders another
+  -- monitor can use a reach of its own. Such a side is where the cursor crosses
+  -- over, so it snaps to no half by default, as on Windows; `sharedEdges` keeps
+  -- the half, over `sharedEdgeWidth` px, so the shared edge is easy to catch.
+  if EDGES and not (edge and edge.layout ~= 1) then
+    local function shared(side_x)
+      local o = hl.get_monitor_at(side_x, y)
+      if not (o and o.name ~= m.name) then return false end
+      local ox, oy, ow, oh = monitor_box(o)
+      return side_x >= ox and side_x < ox + ow and y >= oy and y < oy + oh
     end
+    local function reach(is_shared)
+      if not is_shared then return EDGE end
+      return SHARED_EDGES and SHARED_EDGE_WIDTH or 0
+    end
+    edge = M.side_half(mx, mw, x, reach(shared(mx - 1)), "left")
+        or M.side_half(mx, mw, x, reach(shared(mx + mw)), "right")
   end
   if edge then
     d.panel = nil

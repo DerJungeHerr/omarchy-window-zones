@@ -9,6 +9,10 @@ Windows 11 snap layouts and PowerToys FancyZones: drag a window, drop it into a 
   shows the half it will take, and dropping puts it there. Into a corner, it takes
   that quarter. Halves keep Omarchy's gaps,
   so corners and shadows stay visible.
+- **Shared edges.** A side that borders another monitor is where the cursor passes
+  over to it, so by default no half snaps there, as on Windows. *Snap at shared
+  edges* keeps the half, over a strip of the width you set, so a window can be sent
+  to the half next to the other monitor too.
 - **Layout panel.** Drag a window to the top centre, under the clock: a panel
   drops down with layouts (halves, thirds, ⅔ + ⅓, quarters, full, and a 25 / 50 / 25
   centre for wide screens). Drop on a cell
@@ -31,7 +35,8 @@ Windows 11 snap layouts and PowerToys FancyZones: drag a window, drop it into a 
 - **No key bindings.** Window Zones adds none, so every Omarchy shortcut keeps working.
 
 Works with titlebar drags and <kbd>Super</kbd> + left-drag, on every monitor.
-The dock is kept clear unless it auto-hides.
+Windows are kept clear of the dock, unless it hides on workspaces with windows or
+you turn that off.
 
 ## Install
 
@@ -46,10 +51,11 @@ Remove it with `omarchy plugin remove io.github.derjungeherr.window-zones`.
 ## Settings
 
 Window Zones puts a small grid icon on the bar. Left click opens its settings,
-right click turns snapping on or off. You can switch screen edges, the layout
-panel, fanning, peeking and focus follows mouse on or off, scale the size
-new windows open at, and set the windows per fan, the fan
-offset, the peek delay and the peek opacity. Changes apply at once.
+right click turns snapping on or off. You can switch screen edges, shared edges,
+the layout panel, fanning, peeking, focus follows mouse and keeping clear of the
+dock on or off, scale the size new windows open at, and set the windows per fan,
+the fan offset, the shared edge width, the peek delay and the peek opacity.
+Changes apply at once.
 
 <img src="custom-layouts.png" alt="Three custom layouts in the settings: columns, the sliders where they meet, and split buttons" width="282" align="right">
 

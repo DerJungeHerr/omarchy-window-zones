@@ -39,6 +39,15 @@ assert(hit(48, 0) == nil, "along the top edge away from the corner")
 eq(hit(3440 + 1, 744 + 1, 3440, 744, 1440, 900), { cell = 1, layout = Q }, "corner of an offset monitor")
 eq(hit(3440 + 1439, 744 + 899, 3440, 744, 1440, 900), { cell = 4, layout = Q }, "far corner of an offset monitor")
 
+-- A half at a side, given how far it reaches: the caller gives a side that
+-- borders another monitor a reach of its own (0 there means no half at all).
+eq(M.side_half(0, 3440, 2, 6, "left"), { layout = 1, cell = 1 }, "left half within reach")
+eq(M.side_half(0, 3440, 3438, 6, "right"), { layout = 1, cell = 2 }, "right half within reach")
+assert(M.side_half(0, 3440, 2, 0, "left") == nil, "a reach of 0 snaps to no half")
+assert(M.side_half(0, 3440, 40, 6, "left") == nil, "a point past the reach is no half")
+eq(M.side_half(0, 3440, 40, 48, "left"), { layout = 1, cell = 1 }, "a wider reach reaches further")
+eq(M.side_half(3440, 1440, 3442, 6, "left"), { layout = 1, cell = 1 }, "a side of an offset monitor")
+
 assert(M.in_hotspot(a, 0, 0, 3440, 1720, 5), "top centre")
 assert(not M.in_hotspot(a, 0, 0, 3440, 200, 5), "top left corner is not the hotspot")
 assert(not M.in_hotspot(a, 0, 0, 3440, 1720, 400), "below the bar is not the hotspot")

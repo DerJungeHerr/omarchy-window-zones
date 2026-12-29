@@ -14,20 +14,24 @@ Panel {
 
   readonly property var defaults: ({
     enabled: true, edges: true, panel: true, fan: true, peek: true, hoverFocus: false,
-    fanMax: 5, fanOffset: 24, peekDelay: 250, peekOpacity: 85, newWindowSize: 100
+    sharedEdges: false, reserveDock: true,
+    fanMax: 5, fanOffset: 24, peekDelay: 250, peekOpacity: 85, newWindowSize: 100, sharedEdgeWidth: 24
   })
 
   readonly property var switches: [
     { key: "edges", label: "Screen edges", description: "Drag to the left or right edge for a half, into a corner for a quarter" },
+    { key: "sharedEdges", label: "Snap at shared edges", description: "Drag to a side that borders another monitor for a half, too, instead of only crossing over" },
     { key: "panel", label: "Layout panel", description: "Drag under the clock for zones and the scratchpad" },
     { key: "fan", label: "Fan out shared zones", description: "Windows dropped on a taken zone fan out like cards" },
     { key: "peek", label: "Peek in fans", description: "Rest on a covered window to see it" },
-    { key: "hoverFocus", label: "Focus follows mouse", description: "Hovering a window focuses it, like on tiled workspaces" }
+    { key: "hoverFocus", label: "Focus follows mouse", description: "Hovering a window focuses it, like on tiled workspaces" },
+    { key: "reserveDock", label: "Keep clear of the dock", description: "Leave room for the dock at the bottom of snapped windows" }
   ]
 
   readonly property var sliders: [
     { key: "fanMax", label: "Windows per fan", min: 2, max: 8, step: 1, unit: "" },
     { key: "fanOffset", label: "Fan offset", min: 8, max: 60, step: 4, unit: " px" },
+    { key: "sharedEdgeWidth", label: "Shared edge width", min: 6, max: 200, step: 2, unit: " px" },
     { key: "peekDelay", label: "Peek delay", min: 100, max: 1000, step: 50, unit: " ms" },
     { key: "peekOpacity", label: "Peek opacity", min: 40, max: 100, step: 5, unit: " %" },
     { key: "newWindowSize", label: "New window size", min: 50, max: 150, step: 5, unit: " %" }
